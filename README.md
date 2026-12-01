@@ -168,9 +168,9 @@ Copyright 2026 Ty Wells / Frank Labs.
 
 <!-- fleet-readme-status -->
 <!-- fleet-readme-observed 1b3f5fda52ae0210b614c957b55c08e19815dabb2a59bb8e98829d5da6153386 -->
-verified 2026-11-30 00:15:01 CST against git fb9213b72ae19d1657fb50de9b5424b13c79cc82; creds vault names.
+verified 2026-11-30 18:15:00 CST against git caea532e73d5c8abd220a6c22604cdfcf4462947; creds vault names.
 
-- Code: no source changes since the README was last edited (2026-11-29 CST).
+- Code: no source changes since the README was last edited (2026-11-30 CST).
 - Deployment: unverified; no successful production deployment was confirmed by this run.
 - Database activity: unverified; no live aggregate was confirmed.
 - Provider accounts: unverified; the creds vault holds no credentials named for this project.
