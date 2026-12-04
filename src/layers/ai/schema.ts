@@ -1,6 +1,64 @@
 import { z } from "zod";
 import type { Finding, Severity } from "../../model/types.js";
 
+// Model output is untrusted input. zod 3 (GHSA-mrhx-c7xc-m3w5, fixed only in
+// zod 4) can exhaust memory validating oversized constrained collections, and
+// a zod 4 move is a breaking change across this codebase and its SDKs, so
+// every model-output parse goes through boundedSafeParse, which refuses
+// oversized or over-deep values before zod sees them.
+export const MAX_MODEL_OUTPUT_BYTES = 256 * 1024;
+export const MAX_MODEL_OUTPUT_DEPTH = 12;
+
+/**
+ * Approximate serialized size of `value`, walking iteratively and stopping as
+ * soon as it passes `maxBytes` or `maxDepth`. Returns null when within bounds,
+ * otherwise the reason it was refused.
+ */
+export function modelOutputTooLarge(
+  value: unknown,
+  maxBytes = MAX_MODEL_OUTPUT_BYTES,
+  maxDepth = MAX_MODEL_OUTPUT_DEPTH,
+): string | null {
+  let bytes = 0;
+  const stack: Array<[unknown, number]> = [[value, 0]];
+  while (stack.length > 0) {
+    const [v, depth] = stack.pop()!;
+    if (depth > maxDepth) return `model output nested deeper than ${maxDepth} levels`;
+    if (typeof v === "string") bytes += Buffer.byteLength(v, "utf8") + 2;
+    else if (Array.isArray(v)) {
+      bytes += 2;
+      for (const item of v) {
+        bytes += 1;
+        if (bytes > maxBytes) break;
+        stack.push([item, depth + 1]);
+      }
+    } else if (v !== null && typeof v === "object") {
+      const keys = Object.keys(v);
+      bytes += 2 + keys.length;
+      if (bytes > maxBytes) break;
+      for (const k of keys) {
+        bytes += Buffer.byteLength(k, "utf8") + 3;
+        if (bytes > maxBytes) break;
+        stack.push([(v as Record<string, unknown>)[k], depth + 1]);
+      }
+    } else bytes += 8;
+    if (bytes > maxBytes) break;
+  }
+  return bytes > maxBytes ? `model output larger than ${maxBytes} bytes` : null;
+}
+
+/** safeParse for model output, with the size and depth cap applied first. */
+export function boundedSafeParse<T extends z.ZodTypeAny>(
+  schema: T,
+  raw: unknown,
+): z.SafeParseReturnType<unknown, z.output<T>> {
+  const refused = modelOutputTooLarge(raw);
+  if (refused) {
+    return { success: false, error: new z.ZodError([{ code: z.ZodIssueCode.custom, path: [], message: refused }]) };
+  }
+  return schema.safeParse(raw);
+}
+
 export const AIFindingSchema = z.object({
   ruleId: z.string().regex(/^AI-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}$/),
   domain: z.enum([
