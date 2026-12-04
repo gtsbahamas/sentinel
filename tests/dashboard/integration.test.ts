@@ -18,7 +18,7 @@ describe("Dashboard integration", () => {
     const emitter = new ScanEventEmitter();
     handle = await startDashboard(emitter, { port: 0, openBrowser: false });
 
-    const ws = new WebSocket(`ws://localhost:${handle.port}/ws`);
+    const ws = new WebSocket(`ws://127.0.0.1:${handle.port}/ws`);
     const received: ScanEvent[] = [];
 
     await new Promise<void>((resolve) => ws.on("open", resolve));
@@ -97,7 +97,7 @@ describe("Dashboard integration", () => {
     const emitter = new ScanEventEmitter();
     handle = await startDashboard(emitter, { port: 0, openBrowser: false });
 
-    const res = await fetch(`http://localhost:${handle.port}/`);
+    const res = await fetch(`http://127.0.0.1:${handle.port}/`);
     const html = await res.text();
     expect(html).toContain("Sentinel Dashboard");
     expect(html).toContain("graph-svg");

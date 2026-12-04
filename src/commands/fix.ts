@@ -35,6 +35,8 @@ export interface FixCommandOptions {
   maxRounds?: number;
   dashboard?: boolean;
   dashboardPort?: number;
+  /** Bind address for the dashboard; default 127.0.0.1. "0.0.0.0" opts in to LAN access. */
+  dashboardHost?: string;
   emitter?: ScanEventEmitter;
 }
 
@@ -322,8 +324,8 @@ export async function runFixCommand(options: FixCommandOptions): Promise<number>
   let dashboardHandle: import("../dashboard/server.js").DashboardHandle | null = null;
   if (options.dashboard && emitter) {
     const { startDashboard } = await import("../dashboard/server.js");
-    dashboardHandle = await startDashboard(emitter, { port: options.dashboardPort, openBrowser: true });
-    process.stderr.write(`Dashboard: http://localhost:${dashboardHandle.port}\n`);
+    dashboardHandle = await startDashboard(emitter, { port: options.dashboardPort, host: options.dashboardHost, openBrowser: true });
+    process.stderr.write(`Dashboard: ${dashboardHandle.url}\n`);
   }
 
   let exitCode: number;

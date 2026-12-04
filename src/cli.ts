@@ -60,6 +60,10 @@ program
   .option("--no-dismiss", "Keep dismissed findings in the report (trust-building mode)")
   .option("--dashboard", "Open real-time attack surface visualization in browser")
   .option("--port <number>", "Dashboard server port (default: 4400)", parseInt)
+  .option(
+    "--dashboard-host <host>",
+    "Dashboard bind address (default: 127.0.0.1, this machine only; use 0.0.0.0 to allow other devices on your network)",
+  )
   .option("--shipsafe-url <url>", "ShipSafe base URL to push scan results to (env: SHIPSAFE_URL)")
   .option("--shipsafe-token <token>", "ShipSafe scanner bearer token (env: SHIPSAFE_TOKEN)")
   .option("--shipsafe-project <id>", "ShipSafe project id (env: SHIPSAFE_PROJECT_ID)")
@@ -95,6 +99,7 @@ program
       dismiss: options.dismiss,
       dashboard: !!options.dashboard,
       dashboardPort: options.port,
+      dashboardHost: options.dashboardHost,
       shipsafeUrl: options.shipsafeUrl,
       shipsafeToken: options.shipsafeToken,
       shipsafeProjectId: options.shipsafeProject,
@@ -187,6 +192,10 @@ program
   .option("--max-rounds <n>", "Maximum convergence rounds (default: 5)", parseInt)
   .option("--dashboard", "Open real-time fix visualization in browser")
   .option("--port <number>", "Dashboard server port (default: 4400)", parseInt)
+  .option(
+    "--dashboard-host <host>",
+    "Dashboard bind address (default: 127.0.0.1, this machine only; use 0.0.0.0 to allow other devices on your network)",
+  )
   .action(async (rawPath, options) => {
     const path = await resolveTarget(rawPath);
     const exitCode = await runFixCommand({
@@ -203,6 +212,7 @@ program
       maxRounds: options.maxRounds,
       dashboard: !!options.dashboard,
       dashboardPort: options.port,
+      dashboardHost: options.dashboardHost,
     });
     exitAfterDrain(exitCode);
   });

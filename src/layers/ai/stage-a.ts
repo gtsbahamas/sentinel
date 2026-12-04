@@ -1,7 +1,7 @@
 import type { ProjectModel, StageARiskSummary } from "../../model/types.js";
 import type { AIProvider } from "./providers/base.js";
 import type { BudgetTracker } from "./budget.js";
-import { StageARiskSchema } from "./schema.js";
+import { StageARiskSchema, boundedSafeParse } from "./schema.js";
 import { buildStageAPrompt, buildProjectSummary, SYSTEM_PREAMBLE } from "./prompts.js";
 
 const STAGE_A_TOOL = {
@@ -52,7 +52,7 @@ export async function runStageA(
     if (response.stopReason === "error") return null;
     if (response.rawFindings.length === 0) return null;
 
-    const parsed = StageARiskSchema.safeParse(response.rawFindings[0]);
+    const parsed = boundedSafeParse(StageARiskSchema, response.rawFindings[0]);
     if (!parsed.success) return null;
     return parsed.data;
   } catch {

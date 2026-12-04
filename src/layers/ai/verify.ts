@@ -18,6 +18,7 @@ import { ANTHROPIC_PRICING } from "./providers/anthropic.js";
 import { OPENAI_PRICING } from "./providers/openai.js";
 import { isAtOrAbove } from "../../model/severity.js";
 import { VerdictSchema } from "./verify-schema.js";
+import { boundedSafeParse } from "./schema.js";
 import {
   VERIFY_SYSTEM_PREAMBLE,
   buildVerifyUserPrompt,
@@ -116,7 +117,7 @@ export async function verifyFindingsForFile(args: VerifyFileArgs): Promise<Verif
       const { newSeverity: _drop, ...rest } = raw as Record<string, unknown>;
       cleaned = rest;
     }
-    const result = VerdictSchema.safeParse(cleaned);
+    const result = boundedSafeParse(VerdictSchema, cleaned);
     if (!result.success) {
       return {
         verdicts: confirmAll(findings, `verification failed: parse error`),

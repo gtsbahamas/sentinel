@@ -4,7 +4,7 @@ import type { AIProvider, GenerateRequest } from "./providers/base.js";
 import type { BudgetTracker } from "./budget.js";
 import { buildContext } from "./context-builder.js";
 import { buildProjectSummary, buildEndpointPrompt, SYSTEM_PREAMBLE, REPORT_FINDINGS_TOOL } from "./prompts.js";
-import { AIFindingSchema, aiToFinding } from "./schema.js";
+import { AIFindingSchema, aiToFinding, boundedSafeParse } from "./schema.js";
 import { isMagicLinkEndpoint } from "./magic-link.js";
 
 export async function runOrchestrator(
@@ -96,7 +96,7 @@ export async function runOrchestrator(
 
         analyzed++;
         for (const raw of response.rawFindings) {
-          const parsed = AIFindingSchema.safeParse(raw);
+          const parsed = boundedSafeParse(AIFindingSchema, raw);
           if (!parsed.success) {
             errors.push({ kind: "parse", message: parsed.error.message.slice(0, 300), endpoint: endpoint.path });
             continue;
