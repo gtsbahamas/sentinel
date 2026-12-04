@@ -54,6 +54,9 @@ describe("DashboardServer", () => {
 
   it("allowedClient refuses DNS-rebinding Host names on a loopback-only dashboard", () => {
     expect(allowedClient("evil.example:4400", "http://evil.example:4400", true)).toBe(false);
+    expect(allowedClient("127.evil.example:4400", "http://127.evil.example:4400", true)).toBe(false);
+    expect(allowedClient("127.0.0.1.evil.example:4400", "http://127.0.0.1.evil.example:4400", true)).toBe(false);
+    expect(allowedClient("127.1.2.3:4400", undefined, true)).toBe(true);
     expect(allowedClient("127.0.0.1:4400", "http://127.0.0.1:4400", true)).toBe(true);
     expect(allowedClient("localhost:4400", "http://localhost:4400", true)).toBe(true);
     expect(allowedClient("[::1]:4400", undefined, true)).toBe(true);

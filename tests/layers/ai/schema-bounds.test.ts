@@ -38,6 +38,12 @@ describe("boundedSafeParse (model output size cap, GHSA-mrhx-c7xc-m3w5)", () => 
     expect(modelOutputTooLarge({ s: "x".repeat(MAX_MODEL_OUTPUT_BYTES + 1) })).toMatch(/larger than/);
   });
 
+  it("counts UTF-8 bytes, not UTF-16 units", () => {
+    const threeByte = "\u20ac".repeat(Math.ceil(MAX_MODEL_OUTPUT_BYTES / 2));
+    expect(threeByte.length).toBeLessThan(MAX_MODEL_OUTPUT_BYTES);
+    expect(modelOutputTooLarge({ s: threeByte })).toMatch(/larger than/);
+  });
+
   it("refuses over-deep nesting", () => {
     let deep: unknown = "leaf";
     for (let i = 0; i <= MAX_MODEL_OUTPUT_DEPTH + 1; i++) deep = { d: deep };

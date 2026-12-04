@@ -112,8 +112,11 @@ function browserHost(host: string): string {
 
 const LOOPBACK_NAMES = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
+const IPV4_LOOPBACK = /^127(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+
+/** Literal loopback addresses only: a DNS name like "127.evil.example" is not loopback. */
 function isLoopback(host: string): boolean {
-  return LOOPBACK_NAMES.has(host) || host.startsWith("127.");
+  return LOOPBACK_NAMES.has(host) || IPV4_LOOPBACK.test(host);
 }
 
 function hostName(hostHeader: string): string {
