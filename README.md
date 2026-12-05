@@ -168,9 +168,9 @@ Copyright 2026 Ty Wells / Frank Labs.
 
 <!-- fleet-readme-status -->
 <!-- fleet-readme-observed 1b3f5fda52ae0210b614c957b55c08e19815dabb2a59bb8e98829d5da6153386 -->
-verified 2026-12-04 12:15:00 CST against git 604635b124b05b7fbce5044b8bd24662e8857a09; creds vault names.
+verified 2026-12-05 00:15:00 CST against git e863f4ef4be1e5b30d5aa9cc111e32809acb7d7c; creds vault names.
 
-- Code: 1 commits changed 13 files since the README was last edited (2026-12-04 CST), 2026-12-04 CST to 2026-12-04 CST. Areas: src (8), tests (3), (top level) (2). This is a source observation, not proof of a working capability.
+- Code: no source changes since the README was last edited (2026-12-04 CST).
 - Deployment: unverified; no successful production deployment was confirmed by this run.
 - Database activity: unverified; no live aggregate was confirmed.
 - Provider accounts: unverified; the creds vault holds no credentials named for this project.
