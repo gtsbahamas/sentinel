@@ -168,7 +168,7 @@ Copyright 2026 Ty Wells / Frank Labs.
 
 <!-- fleet-readme-status -->
 <!-- fleet-readme-observed 1b3f5fda52ae0210b614c957b55c08e19815dabb2a59bb8e98829d5da6153386 -->
-verified 2026-12-06 12:15:00 CST against git 1c561e51813691831f2522df435275c2e7cd91fd; creds vault names.
+verified 2026-12-07 00:15:00 CST against git 8682c5f8f2701a4e9a6c12fcb5a86f71727e7483; creds vault names.
 
 - Code: no source changes since the README was last edited (2026-12-06 CST).
 - Deployment: unverified; no successful production deployment was confirmed by this run.
