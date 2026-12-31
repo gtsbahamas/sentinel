@@ -7,7 +7,8 @@ import { join } from "node:path";
 // new advisory lands; never lower one.
 //   ws   < 8.23.4: GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr
 //   vite < 6.4.6 : GHSA-p4f5-76q4-ffq7 (no fixed 5.x release) and others
-const FLOORS: Record<string, string> = { ws: "8.23.4", vite: "6.4.6" };
+//   @anthropic-ai/sdk < 0.91.1: GHSA-p7fg-763f-g4gf
+const FLOORS: Record<string, string> = { ws: "8.23.4", vite: "6.4.6", "@anthropic-ai/sdk": "0.91.1" };
 
 const root = join(__dirname, "..", "..");
 
@@ -28,7 +29,7 @@ describe("dependency security floors", () => {
     expect(cmp("8.23.4", "8.23.4")).toBe(0);
   });
 
-  it("every ws and vite copy in package-lock.json, nested ones included, is at or above its floor", () => {
+  it("every floored copy (ws, vite, @anthropic-ai/sdk) in package-lock.json, nested ones included, is at or above its floor", () => {
     const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as {
       packages: Record<string, { version?: string }>;
     };
@@ -45,12 +46,11 @@ describe("dependency security floors", () => {
     expect(below).toEqual([]);
   });
 
-  it("package.json does not allow a ws release below the floor", () => {
+  it.each(["ws", "@anthropic-ai/sdk"])("package.json does not allow a %s release below the floor", (name) => {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    const range = pkg.dependencies.ws;
-    const min = range.replace(/^[\^~>=]+/, "");
-    expect(cmp(min, FLOORS.ws)).toBeGreaterThanOrEqual(0);
+    const min = pkg.dependencies[name].replace(/^[\^~>=]+/, "");
+    expect(cmp(min, FLOORS[name])).toBeGreaterThanOrEqual(0);
   });
 });
